@@ -9,7 +9,7 @@ import {
 import SigninForm from "@/components/auth/credentials-signin/signin-form";
 import Image from "next/image";
 import Link from "next/link";
-import { MoveLeft } from "lucide-react";
+import { MoveLeft, Info } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 const CredentialsSignin = () => {
   const searchParams = useSearchParams();
@@ -42,6 +42,30 @@ const CredentialsSignin = () => {
           </div>
         </CardHeader>
         <CardContent>
+          <div className="mb-5 rounded-lg border bg-muted/50 p-4">
+            <div className="flex items-center gap-2">
+              <Info className="h-4 w-4 text-primary" />
+
+              <h3 className="text-sm font-semibold">Try Demo Account</h3>
+            </div>
+
+            <p className="mt-2 text-xs text-muted-foreground">
+              Use the credentials below to explore the application.
+            </p>
+
+            <div className="mt-3 space-y-1 text-sm">
+              <p className="break-all">
+                <span className="font-semibold">Email: </span>
+                sonamittal285@gmail.com
+              </p>
+
+              <p>
+                <span className="font-semibold">Password: </span>
+                123456sona
+              </p>
+            </div>
+          </div>
+          {/* Signin Form */}
           <SigninForm />
           <p className="text-sm mt-5 ">
             Already have an account?{" "}
@@ -60,3 +84,7 @@ const CredentialsSignin = () => {
   );
 };
 export default CredentialsSignin;
+
+// demo email and password
+// email: demo@example.com
+// password: password
