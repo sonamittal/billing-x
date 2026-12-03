@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import { getSortingStateParser } from "@/lib/data-table/parsers";
+import type { ColumnDef ,  SortingState, } from "@tanstack/react-table";
 import Link from "next/link";
 
 import {
@@ -49,7 +50,9 @@ import type { InvoicesRow } from "@/app/api/panel/invoices/getController";
 import { InvoicesResponse } from "@/app/api/panel/invoices/getController";
 import Image from "next/image";
 
-// invoice tabel
+
+
+// invoice table
 
 const InvoiceTable = () => {
   const [status] = useQueryState(
@@ -67,17 +70,34 @@ const InvoiceTable = () => {
 
   const [page] = useQueryState("page", parseAsInteger.withDefault(1));
 
-  const [perPage] = useQueryState("pageSize", parseAsInteger.withDefault(10));
+  const [perPage] = useQueryState( "perPage", parseAsInteger.withDefault(10));
+const [sortingState] = useQueryState(
+  "sort",
+  getSortingStateParser<InvoicesRow>(
+    new Set([
+      "invoiceNumber",
+      "invoiceDate",
+      "dueDate",
+      "totalAmount",
+      "createdAt",
+    ]),
+  ).withDefault([
+    {
+      id: "invoiceNumber",
+      desc: true,
+    },
+  ]),
+);
 
-  const [sortBy] = useQueryState(
-    "sortBy",
-    parseAsString.withDefault("createdAt"),
-  );
+const sorting: SortingState = Array.isArray(sortingState)
+  ? sortingState
+  : [];
 
-  const [sortOrder] = useQueryState(
-    "sortOrder",
-    parseAsString.withDefault("desc"),
-  );
+const sort = sorting[0]?.id ?? "invoiceNumber";
+
+const sortOrder =
+  sorting[0]?.desc === false ? "asc" : "desc";
+
 
   // fetch data
   const { data, isPending } = useQuery<InvoicesResponse>({
@@ -88,7 +108,7 @@ const InvoiceTable = () => {
       invoiceNumber,
       page,
       perPage,
-      sortBy,
+      sort,
       sortOrder,
     ],
     queryFn: async () => {
@@ -96,12 +116,14 @@ const InvoiceTable = () => {
         "/api/panel/invoices",
         {
           params: {
-            status: status.join(","),
-            paymentStatus: paymentStatus.join(","),
+            status: status.length ? status.join(",") : undefined,
+            paymentStatus: paymentStatus.length
+              ? paymentStatus.join(",")
+              : undefined,
             invoiceNumber: invoiceNumber,
             page,
             perPage,
-            sortBy,
+            sort,
             sortOrder,
           },
         },

@@ -12,7 +12,7 @@ import {
 export const invoicesQuerySchema = z.object({
   status: z
     .string()
-    .transform((value) => value.split(","))
+    .transform((value) => value.split(",").filter(Boolean))
     .pipe(z.array(z.enum(INVOICE_STATUS)))
     .optional(),
   paymentStatus: z
@@ -47,7 +47,7 @@ export interface InvoicesRow {
   totalAmount: string;
   status: InvoiceStatus;
   paymentStatus: InvoicePaymentStatus;
-  balance: Number;
+  balance:  number;
   customer: {
     id: string;
     user: {
